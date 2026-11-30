@@ -113,34 +113,29 @@ function Panel() {
           ))}
           {!loading && visibles.map((s, idx) => {
             const usados = usadosPorSim[s.id] || 0;
-            const sinIntentos = s.intentosMax > 0 && usados >= s.intentosMax;
             return (
               <motion.article key={s.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.04 }}
                 className="bg-white rounded-xl border border-stone-200 p-5 flex flex-col hover:border-stone-300 hover:shadow-lg transition-shadow">
-                <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wide">
-                  <span style={{ color: COLOR.rojo }}>{s.modo === "manual" ? "Selección dirigida" : [s.curso, s.dificultad].filter(Boolean).join(" · ") || "Banco general"}</span>
-                  <span className="text-stone-400 font-bold normal-case">{s.tiempoMin} min</span>
+                <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wide">
+                  <span className="truncate" style={{ color: COLOR.rojo }}>{s.area || (s.modo === "manual" ? "Selección dirigida" : [s.curso, s.dificultad].filter(Boolean).join(" · ") || "Banco general")}</span>
+                  {usados > 0 && (
+                    <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">×{usados} {usados === 1 ? "vez" : "veces"}</span>
+                  )}
+                  <span className="text-stone-400 font-bold normal-case shrink-0 ml-auto">{s.tiempoMin} min</span>
                 </div>
                 <h2 className="mt-2 text-[17px] font-black text-slate-900 leading-snug">{s.titulo}</h2>
                 {s.descripcion
                   ? <p className="mt-1 text-[13px] text-stone-500 leading-relaxed line-clamp-2">{s.descripcion}</p>
                   : <p className="mt-1 text-[13px] text-stone-400">Preguntas tomadas del banco según etiquetas.</p>}
-                <div className="mt-3 flex items-center gap-4 text-xs font-bold text-stone-500">
+                <div className="mt-3 mb-5 flex items-center gap-4 text-xs font-bold text-stone-500">
                   <span className="inline-flex items-center gap-1.5"><FileText size={13} /> {s.n} preguntas</span>
                   <span className="inline-flex items-center gap-1.5"><Clock size={13} /> {s.tiempoMin} min</span>
-                  {s.intentosMax > 0 && <span className="ml-auto tabular-nums">{usados}/{s.intentosMax}</span>}
                 </div>
-                {sinIntentos ? (
-                  <p className="mt-5 flex items-center justify-center gap-1.5 py-3 text-[13px] font-bold text-stone-400">
-                    Sin intentos disponibles
-                  </p>
-                ) : (
-                  <button onClick={() => router.push(`/estudiante/simulacros/${s.id}`)}
-                    className="cursor-pointer mt-5 w-full rounded-lg py-3 text-[13px] font-black uppercase text-white flex items-center justify-center gap-2 transition hover:brightness-110 active:scale-[0.99]"
-                    style={{ backgroundColor: COLOR.rojo }}>
-                    Iniciar ahora <ArrowRight size={15} />
-                  </button>
-                )}
+                <button onClick={() => router.push(`/estudiante/simulacros/${s.id}`)}
+                  className="cursor-pointer mt-auto w-full rounded-lg py-3 text-[13px] font-black uppercase text-white flex items-center justify-center gap-2 transition hover:brightness-110 active:scale-[0.99]"
+                  style={{ backgroundColor: COLOR.rojo }}>
+                  {usados > 0 ? "Volver a rendir" : "Iniciar ahora"} <ArrowRight size={15} />
+                </button>
               </motion.article>
             );
           })}

@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { obtenerSimulacro, resolverPreguntas, guardarIntento, contarIntentos } from "@/lib/simulacros";
+import { obtenerSimulacro, resolverPreguntas, guardarIntento } from "@/lib/simulacros";
 
 const COLOR = { rojo: "#EF3340", naranja: "#D65B2B" };
 
@@ -22,7 +22,6 @@ function Player() {
   const [loading, setLoading] = useState(true);
   const [fin, setFin] = useState(null);
   const [entregando, setEntregando] = useState(false);
-  const [hechos, setHechos] = useState(0);
   const [pasoHero, setPasoHero] = useState(false);
   const entregandoRef = useRef(false);
 
@@ -46,15 +45,6 @@ function Player() {
           await Swal.fire({ icon: "error", title: "No disponible" });
           router.push("/estudiante/simulacros");
           return;
-        }
-        if (s.intentosMax > 0) {
-          const n = await contarIntentos(id, user.uid);
-          setHechos(n);
-          if (n >= s.intentosMax) {
-            await Swal.fire({ icon: "warning", title: "Límite alcanzado", text: `Ya usaste tus ${s.intentosMax} intentos en este simulacro.` });
-            router.push("/estudiante/simulacros");
-            return;
-          }
         }
         const ps = await resolverPreguntas(s);
         setSim(s); setPreguntas(ps); setSeg((s.tiempoMin || 30) * 60);
@@ -166,19 +156,8 @@ function Player() {
               <button onClick={() => router.push("/estudiante/simulacros")} className="cursor-pointer flex-1 rounded-xl py-3 text-xs font-black uppercase text-white" style={{ backgroundColor: COLOR.rojo }}>
                 Volver a simulacros
               </button>
-              {!(sim?.intentosMax > 0 && hechos + 1 >= sim.intentosMax) && (
-                <button onClick={() => window.location.reload()} className="cursor-pointer px-5 rounded-xl border border-stone-300 text-xs font-black uppercase text-stone-600 hover:bg-stone-100">Reintentar</button>
-              )}
+              <button onClick={() => window.location.reload()} className="cursor-pointer px-5 rounded-xl border border-stone-300 text-xs font-black uppercase text-stone-600 hover:bg-stone-100">Volver a rendir</button>
             </div>
-            {sim?.intentosMax > 0 && hechos + 1 >= sim.intentosMax && (
-              <div className="mt-3 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 text-sm font-black">!</span>
-                <div>
-                  <p className="text-[13px] font-black text-amber-900">Ya no tienes intentos disponibles</p>
-                  <p className="text-xs text-amber-700/80">Usaste {sim.intentosMax} de {sim.intentosMax}.</p>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="mt-4 space-y-3">
